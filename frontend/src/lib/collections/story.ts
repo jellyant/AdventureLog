@@ -192,8 +192,20 @@ function sortItems(items: CollectionItineraryItem[]) {
 	return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
+/** Newest first. Undated entries sink to the bottom of their day. */
+function entryDate(entry: StoryEntry): string | null {
+	if (entry.kind === 'location') return entry.object.last_visit_date ?? null;
+	if (entry.kind === 'lodging') return entry.object.check_in ?? entry.object.check_out ?? null;
+	if (entry.kind === 'transportation') return entry.object.date ?? entry.object.end_date ?? null;
+	if (entry.kind === 'note' || entry.kind === 'checklist') return entry.object.date ?? null;
+	return null;
+}
+
 function finishChapter(chapter: Omit<StoryChapter, 'pins'>): StoryChapter {
-	return { ...chapter, pins: pinsFor(chapter.entries, chapter.key, chapter.color) };
+    const entries = [...chapter.entries].sort((a, b) =>
+        (entryDate(b) ?? '').localeCompare(entryDate(a) ?? '')
+    );
+    return { ...chapter, entries, pins: pinsFor(entries, chapter.key, chapter.color) };
 }
 
 /** Day-based trips: one chapter per day, plus trip-wide notes first. */

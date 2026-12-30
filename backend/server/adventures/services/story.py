@@ -71,6 +71,14 @@ def _location(data, groups, location_public):
     if groups.get('costs'):
         picked.update(_pick(data, ('price', 'price_currency')))
     picked['attachments'] = _attachments(data.get('attachments'), groups)
+    visit_dates = sorted(
+        v.get('start_date') or v.get('end_date')
+        for v in data.get('visits') or []
+        if v and (v.get('start_date') or v.get('end_date'))
+    )
+    if visit_dates:
+        picked['first_visit_date'] = visit_dates[0]
+        picked['last_visit_date'] = visit_dates[-1]
     return picked
 
 
